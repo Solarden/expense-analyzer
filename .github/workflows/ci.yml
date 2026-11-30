@@ -1,0 +1,61 @@
+# Lint and tests on every push to main and every PR, so a Dependabot PR cannot land untested.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# A public repo runs a fork's code on `pull_request`, so the job reads the tree and nothing else.
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # On arm64, torch installs without its CUDA wheels.
+    runs-on: ubuntu-24.04-arm
+
+    services:
+      # The image and credentials of docker-compose.test.yml.
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_DB: ea_test
+          POSTGRES_USER: ea_test
+          POSTGRES_PASSWORD: ea_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U ea_test -d ea_test"
+          --health-interval 2s
+          --health-timeout 2s
+          --health-retries 15
+
+    env:
+      EA_TEST_DATABASE_URL: postgresql+psycopg://ea_test:ea_test@localhost:5432/ea_test
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: astral-sh/setup-uv@c18668ad3cf93ea998bef934396af7bb5c839dc7 # v10.2.0
+        with:
+          enable-cache: true
+
+      - run: uv sync --locked --extra dev
+
+      - run: uv run ruff check --output-format=github .
+      - run: uv run ruff format --check .
+      # Through the hook, which pins djlint: the uv env's newer djlint formats differently.
+      - run: uv run pre-commit run djlint-reformat-jinja --all-files
+
+      # static/app.css is built and committed; a template class the built sheet lacks only renders wrong.
+      - run: make css
+      - run: git diff --exit-code -- src/expense_analyzer/static/app.css
+
+      - run: uv run pytest
+
+      - run: scripts/alembic_check.sh
