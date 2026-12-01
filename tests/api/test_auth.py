@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 
+import pytest
 from fastapi import status
 from fastapi.testclient import TestClient
 from sqlmodel import Session, select
@@ -324,14 +325,15 @@ def test_admin_can_reset_member_password(client: TestClient, db_session: Session
     assert not verify_password("oldpw", member.password_hash)
 
 
-def test_reset_password_rejects_empty(client: TestClient, db_session: Session):
+@pytest.mark.parametrize("password", ["   ", ""])
+def test_reset_password_rejects_empty(client: TestClient, db_session: Session, password: str):
     users.create_user(db_session, username="admin", name="Admin", password="pw")
     member = users.create_user(db_session, username="plain", name="Plain", password="oldpw")
     _login_as(client, "admin", "pw")
 
     resp = client.post(
         f"/dashboard/users/{member.id}/reset-password",
-        data={"password": "   "},
+        data={"password": password},
         follow_redirects=False,
     )
     assert resp.status_code == status.HTTP_400_BAD_REQUEST

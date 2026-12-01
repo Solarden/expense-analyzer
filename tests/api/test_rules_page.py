@@ -8,6 +8,7 @@ Bad input must come back as a 400 re-render with a flash, never a 500.
 from collections.abc import Callable
 from datetime import date
 
+import pytest
 from fastapi import status
 from fastapi.testclient import TestClient
 from sqlmodel import Session, select
@@ -271,13 +272,14 @@ def test_create_rule_over_http(
     assert rule.priority == 5
 
 
+@pytest.mark.parametrize("pattern", ["   ", ""])
 def test_create_rule_rejects_blank_pattern(
-    auth_client: TestClient, make_category: Callable[..., Category]
+    auth_client: TestClient, make_category: Callable[..., Category], pattern: str
 ) -> None:
     cat = make_category(name="Food")
 
     resp = auth_client.post(
-        "/dashboard/rules", data={"pattern": "   ", "category_id": cat.id, "priority": "0"}
+        "/dashboard/rules", data={"pattern": pattern, "category_id": cat.id, "priority": "0"}
     )
 
     assert resp.status_code == status.HTTP_400_BAD_REQUEST

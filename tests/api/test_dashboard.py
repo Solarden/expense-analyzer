@@ -81,6 +81,7 @@ def test_create_account_number_shown_on_settings(auth_client: TestClient, db_ses
     [
         {"name": "Acc", "type": "bank", "number": "PL00109010140000071219812874"},  # bad checksum
         {"name": "   ", "type": "bank"},  # blank name (was silently accepted before)
+        {"name": "", "type": "bank"},  # empty name, which FastAPI drops as missing
     ],
 )
 def test_create_account_rejected_writes_nothing(
@@ -162,13 +163,17 @@ def test_edit_account_unknown_404(auth_client: TestClient, db_session: Session):
     assert resp.status_code == status.HTTP_404_NOT_FOUND
 
 
+@pytest.mark.parametrize("name", ["   ", ""])
 def test_edit_account_empty_name_rejected(
-    auth_client: TestClient, db_session: Session, make_account: Callable[..., Account]
+    auth_client: TestClient,
+    db_session: Session,
+    make_account: Callable[..., Account],
+    name: str,
 ):
     acc = make_account(name="PKO checking")
     resp = auth_client.post(
         f"/dashboard/accounts/{acc.id}/edit",
-        data={"name": "   ", "type": "bank"},
+        data={"name": name, "type": "bank"},
     )
     assert resp.status_code == status.HTTP_400_BAD_REQUEST
     db_session.refresh(acc)
