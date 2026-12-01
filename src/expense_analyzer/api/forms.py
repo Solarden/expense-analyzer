@@ -32,12 +32,14 @@ class LoginForm(BaseModel):
     password: SecretStr  # masked in repr/logs; read via .get_secret_value()
 
 
+# A field whose handler reports emptiness itself defaults to "": FastAPI drops an empty form value,
+# so a required field would answer 422 before the handler could show its message.
 class AccountForm(BaseModel):
     # Used for both create and edit — the friendly ``name`` is what every picker
     # shows; ``number`` is the bank account number / IBAN (reference data, "" for none).
     # ``owner_id`` is "" for a shared account and a member id for a personal one,
     # which is what decides the scope of everything imported into it.
-    name: str
+    name: str = ""
     type: AccountType
     number: str = ""
     owner_id: str = ""
@@ -53,7 +55,7 @@ class CategoryForm(BaseModel):
 class CategoryEditForm(BaseModel):
     """Rename a category, change its kind, and set or clear its colour."""
 
-    name: str
+    name: str = ""
     kind: CategoryKind
     color: str = ""
     clear: str = ""
@@ -68,7 +70,7 @@ class UserForm(BaseModel):
 class PasswordResetForm(BaseModel):
     """A new password for a user, set by an administrator."""
 
-    password: SecretStr  # masked in repr/logs; read via .get_secret_value()
+    password: SecretStr = SecretStr("")  # masked in repr/logs; read via .get_secret_value()
 
 
 class CategorizeForm(BaseModel):
@@ -164,7 +166,7 @@ class RuleForm(BaseModel):
     matches anywhere in the description, ignoring case; where several rules match,
     the highest priority wins."""
 
-    pattern: str
+    pattern: str = ""
     category_id: int
     priority: int = 0
 

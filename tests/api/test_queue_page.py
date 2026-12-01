@@ -7,7 +7,7 @@ import-hook and endpoint tests run against the real defaults.
 """
 
 from collections.abc import Callable
-from datetime import date
+from datetime import UTC, datetime
 
 from fastapi import status
 from fastapi.testclient import TestClient
@@ -221,7 +221,7 @@ def test_review_queue_excludes_non_candidates(
         account_id=account.id, amount=-200, category_id=None, source=TxSource.manual
     )
     make_transaction(  # soft-deleted
-        account_id=account.id, amount=-300, deleted_at=date(2026, 5, 1)
+        account_id=account.id, amount=-300, deleted_at=datetime(2026, 5, 1, tzinfo=UTC)
     )
 
     queue = cq.review_queue(db_session, page=1, page_size=50, settings=_LOW)
