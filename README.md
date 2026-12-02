@@ -101,6 +101,7 @@ Then:
 export EA_DATABASE_URL="postgresql+psycopg://expense_analyzer:...@192.168.1.x:5432/expense_analyzer"
 export EA_SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')"
 export CADDY_SITE_ADDRESS=expense.local   # hostname or LAN IP of the Pi
+mkdir -p data && sudo chown -R 10001:10001 data    # the app runs as uid 10001
 docker compose up --build
 ```
 
@@ -109,7 +110,9 @@ Caddy serves a self-signed cert from its own local CA (no internet contact) —
 install that root CA on your devices to avoid browser warnings (the CA lives in
 the `caddy_data` volume at `/data/caddy/pki/authorities/local/root.crt`). The
 schema is created on first boot (`alembic upgrade head`); file data (loan
-attachments, update status, backups) lives on the `./data` bind mount.
+attachments, update status, backups) lives on the `./data` bind mount, which the
+container's unprivileged user (uid 10001) must own: an install from before that user
+existed needs the same `chown` once before its next start.
 
 Create the first login user, then sign in:
 

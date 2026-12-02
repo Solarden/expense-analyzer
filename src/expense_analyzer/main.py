@@ -1,11 +1,12 @@
 from collections.abc import Awaitable, Callable
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Request, status
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
-from starlette.responses import Response
+from starlette.responses import PlainTextResponse, Response
 
 # Importing the importers package registers the available bank parsers.
 import expense_analyzer.importers.registry  # noqa: F401
@@ -34,6 +35,18 @@ SECURITY_HEADERS = {
     "Strict-Transport-Security": "max-age=31536000",
 }
 
+UNSAFE_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
+
+
+def is_cross_origin(request: Request) -> bool:
+    # A browser sends Origin on every cross-origin POST ("null" when a referrer policy hides
+    # it), so a request carrying neither header is a script or CLI client, not a forged form.
+    source = request.headers.get("origin") or request.headers.get("referer")
+    if not source:
+        return False
+
+    return urlsplit(source).netloc.lower() != request.headers.get("host", "").lower()
+
 
 def create_app() -> FastAPI:
     settings = get_settings()
@@ -59,8 +72,9 @@ def create_app() -> FastAPI:
         redoc_url="/redoc" if settings.debug else None,
         openapi_url="/openapi.json" if settings.debug else None,
     )
-    # Signed-cookie sessions. SameSite=Lax keeps the cookie off cross-site POSTs
-    # (baseline CSRF protection); https_only stays off for plain-HTTP LAN use.
+    # Signed-cookie sessions. SameSite=Lax keeps the cookie off cross-site POSTs, but not off
+    # one from a sibling subdomain, which is the same site: _reject_cross_origin covers that.
+    # https_only stays off for plain-HTTP LAN use.
     app.add_middleware(
         SessionMiddleware,
         secret_key=settings.secret_key,
@@ -76,8 +90,17 @@ def create_app() -> FastAPI:
         name="static",
     )
 
-    # Registered after the session middleware, so it wraps it and covers error responses
-    # and redirects too, not just the routes below.
+    @app.middleware("http")
+    async def _reject_cross_origin(
+        request: Request, call_next: Callable[[Request], Awaitable[Response]]
+    ) -> Response:
+        if request.method in UNSAFE_METHODS and is_cross_origin(request):
+            return PlainTextResponse("Cross-origin request refused", status.HTTP_403_FORBIDDEN)
+
+        return await call_next(request)
+
+    # Registered after the session middleware and the origin check, so it wraps both and
+    # covers error responses, refusals and redirects too, not just the routes below.
     @app.middleware("http")
     async def _add_security_headers(
         request: Request, call_next: Callable[[Request], Awaitable[Response]]

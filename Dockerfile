@@ -61,7 +61,12 @@ ENV HF_HUB_OFFLINE=1 \
 COPY src ./src
 COPY alembic.ini ./
 COPY alembic ./alembic
-RUN uv sync --no-dev
+
+# Unprivileged at runtime. /data is where the volume mounts; owning the empty directory makes
+# a fresh named volume writable, while a bind mount keeps its host owner and needs a chown there.
+RUN uv sync --no-dev \
+    && install -d -o 10001 -g 10001 /data
+USER 10001:10001
 
 EXPOSE 8000
 

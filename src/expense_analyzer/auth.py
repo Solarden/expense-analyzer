@@ -4,8 +4,8 @@ Logging in proves who you are; what you may then see is a separate question,
 answered per row by :mod:`expense_analyzer.queries.visibility` — the shared
 household budget plus your own private rows. ``is_admin`` is a soft role over user
 management, not over data. The session stores only the user id in a signed cookie
-(Starlette ``SessionMiddleware``); ``SameSite=Lax`` gives baseline CSRF protection
-on the state-changing POST routes.
+(Starlette ``SessionMiddleware``). CSRF: ``SameSite=Lax`` keeps the cookie off
+cross-site POSTs, and the Origin check in ``main.py`` refuses one from a sibling host.
 """
 
 import bcrypt
