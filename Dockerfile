@@ -1,6 +1,8 @@
 # Multi-stage build using uv. Final image runs on linux/arm64 (Raspberry Pi)
 # as well as amd64 dev machines.
-FROM ghcr.io/astral-sh/uv:python3.13-bookworm-slim AS base
+# trixie, not bookworm: its OpenSSL 3.5 offers the hybrid post-quantum key exchange
+# (X25519MLKEM768) on every outbound TLS connection; bookworm's 3.0 has none.
+FROM ghcr.io/astral-sh/uv:python3.13-trixie-slim AS base
 
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
@@ -10,7 +12,7 @@ WORKDIR /app
 
 # pg_dump/pg_restore for backup.py against the PostgreSQL server (backups run
 # inside this image — the host needs only docker). From PGDG:
-# bookworm ships only v15, and pg_dump refuses a server NEWER than itself, so
+# Debian ships an older major, and pg_dump refuses a server NEWER than itself, so
 # pin the newest stable major — it dumps any server up to its own version.
 # Bump the pin if your server ever moves past it. (DL3008 ignored:
 # the major IS pinned; exact deb revisions would rot on every PGDG point release.)
@@ -21,7 +23,7 @@ RUN apt-get update \
     && curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
          https://www.postgresql.org/media/keys/ACCC4CF8.asc \
     && echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc]" \
-         "https://apt.postgresql.org/pub/repos/apt bookworm-pgdg main" \
+         "https://apt.postgresql.org/pub/repos/apt trixie-pgdg main" \
          > /etc/apt/sources.list.d/pgdg.list \
     && apt-get update \
     && apt-get install -y --no-install-recommends postgresql-client-18 \
