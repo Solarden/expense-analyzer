@@ -143,16 +143,6 @@
   button {
     @apply h-10 max-w-full px-2 md:h-9;
   }
-  /* Custom dropdown chevron: the native arrow crowds the right border at our
-   * padding. Drop it (appearance:none) and draw our own (muted SVG), with room
-   * via pr-7 so it never touches the border. */
-  select {
-    @apply appearance-none pr-7;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%239aa3b2' stroke-width='1.5'><path d='M4 6l4 4 4-4'/></svg>");
-    background-repeat: no-repeat;
-    background-position: right 0.5rem center;
-    background-size: 1rem;
-  }
   /* Vertical (non-hstack) forms: controls fill their column instead of rendering
    * at the browser's tiny default width. Horizontal (.hstack) forms keep their
    * natural size. */
