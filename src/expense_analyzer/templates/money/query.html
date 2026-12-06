@@ -21,7 +21,8 @@
                autofocus>
         <button type="submit">Ask</button>
       </form>
-      <p class="muted" style="margin:8px 0 0">Answered from your own data — transfers and loan payments are excluded.</p>
+      <p class="muted"
+         style="margin:8px 0 0">Answered from your own data — transfers and loan payments are excluded.</p>
     </div>
     {% if result %}
       {% if not result.ok %}
@@ -45,7 +46,7 @@
         </div>
         {% if result.breakdown %}
           <div class="panel" style="margin-top:16px">
-            {% if result.group_by == 'category' %}
+            {% if result.group_by == "category" %}
               <h2>By category</h2>
               <table class="table-cards">
                 <thead>

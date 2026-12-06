@@ -91,7 +91,7 @@
                        placeholder="Account no. / IBAN">
                 <label for="acct-owner-{{ a.id }}">Belongs to</label>
                 <select id="acct-owner-{{ a.id }}" name="owner_id">
-                  {{ ui.owner_options(owners, rf.owner_id if rf else (a.owner_id or '') ) }}
+                  {{ ui.owner_options(owners, rf.owner_id if rf else (a.owner_id or '')) }}
                 </select>
                 <div class="hstack mt-3">
                   <button type="submit">Save</button>
@@ -133,7 +133,8 @@
                    value="{{ af.number if af else '' }}"
                    placeholder="Account no. / IBAN (optional)">
             <label for="add-acct-owner">Belongs to</label>
-            <select id="add-acct-owner" name="owner_id">{{ ui.owner_options(owners, af.owner_id if af else '') }}</select>
+            <select id="add-acct-owner"
+                    name="owner_id">{{ ui.owner_options(owners, af.owner_id if af else '') }}</select>
             <div class="hstack mt-3">
               <button type="submit">Add account</button>
               <a class="btn" href="#close">Close</a>

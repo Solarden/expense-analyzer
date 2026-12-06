@@ -87,8 +87,10 @@
                 <tr>
                   <td data-label="Ticker">{{ p.ticker }}</td>
                   <td class="num" data-label="Quantity">{{ p.quantity | qty }}</td>
-                  <td class="num muted" data-label="Avg price">{{ p.avg_price | pln if p.avg_price is not none else "—" }}</td>
-                  <td class="num muted" data-label="Price">{{ p.current_price | pln if p.current_price is not none else "—" }}</td>
+                  <td class="num muted"
+                      data-label="Avg price">{{ p.avg_price | pln if p.avg_price is not none else "—" }}</td>
+                  <td class="num muted"
+                      data-label="Price">{{ p.current_price | pln if p.current_price is not none else "—" }}</td>
                   <td class="num" data-label="Value">{{ p.value | pln }}</td>
                 </tr>
               {% endfor %}

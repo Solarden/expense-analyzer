@@ -35,7 +35,7 @@
       </select>
       {# "Added by" only in the home budget — under other lenses every visible row
          is the viewer's own, so filtering by member is meaningless there. #}
-      {% if lens.value == 'home' %}
+      {% if lens.value == "home" %}
         <select name="added_by"
                 aria-label="Filter by who added it"
                 data-autosubmit
@@ -159,7 +159,7 @@
                 {% if tx.transfer_group_id %}<span class="muted" title="Internal transfer">⇄ transfer</span>{% endif %}
                 {# A row of their own: inline, a wrapped pill touches the line above. #}
                 {% set pills %}
-                  {{ ui.source_badge(tx.source.value) }}{{ ui.household_badge(tx.scope.value) }}{{ ui.owner_badge(tx.scope.value, owner_names.get(tx.owner_id) ) }}
+                  {{ ui.source_badge(tx.source.value) }}{{ ui.household_badge(tx.scope.value) }}{{ ui.owner_badge(tx.scope.value, owner_names.get(tx.owner_id)) }}
                 {% endset %}
                 {% if pills | trim %}<div class="mt-1 flex flex-wrap gap-1">{{ pills }}</div>{% endif %}
                 {% if tx.note %}<div class="muted text-[12px] md:hidden">{{ tx.note }}</div>{% endif %}
@@ -186,7 +186,8 @@
                           class="w-full md:w-auto md:min-w-[130px]">
                     <option value="">— none —</option>
                     {% for c in categories %}
-                      <option value="{{ c.id }}" {% if c.id == tx.category_id %}selected{% endif %}>{{ c.name }}</option>
+                      <option value="{{ c.id }}"
+                              {% if c.id == tx.category_id %}selected{% endif %}>{{ c.name }}</option>
                     {% endfor %}
                   </select>
                 </span>
@@ -273,9 +274,9 @@
       </div>
     {% else %}
       <p class="muted">
-        {% if lens.value == 'private' %}
+        {% if lens.value == "private" %}
           Nothing private yet — set a transaction's scope to <strong>Private</strong> to keep it off the shared home budget.
-        {% elif lens.value == 'home' %}
+        {% elif lens.value == "home" %}
           Nothing in the home budget yet — mark a transaction <strong>Household (shared)</strong> to add it.
         {% else %}
           No transactions match. <a href="/dashboard/transactions">Clear filters</a> or <a href="/dashboard/upload">import a CSV →</a>
