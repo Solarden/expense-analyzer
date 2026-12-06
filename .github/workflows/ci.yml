@@ -49,7 +49,7 @@ jobs:
 
       - run: uv run ruff check --output-format=github .
       - run: uv run ruff format --check .
-      # Through the hook, which pins djlint: the uv env's newer djlint formats differently.
+      # Through the hook, which pins djlint: the uv env's djlint is another version and formats differently.
       - run: uv run pre-commit run djlint-reformat-jinja --all-files
 
       # static/app.css is built and committed; a template class the built sheet lacks only renders wrong.
