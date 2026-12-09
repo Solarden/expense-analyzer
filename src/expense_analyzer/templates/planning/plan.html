@@ -37,7 +37,7 @@
           {% for row in overview.rows %}
             <tr>
               <td data-label="Item">
-                {{ ui.swatch(category_colors.get(row.item.category_id) ) }}{{ row.display_name }}
+                {{ ui.swatch(category_colors.get(row.item.category_id)) }}{{ row.display_name }}
                 {% if row.is_loan_backed %}<span class="muted">· loan</span>{% endif %}
                 {% if row.item.due_day %}<span class="muted">· due {{ row.item.due_day }}</span>{% endif %}
                 {% if row.item.note %}<div class="muted text-[12px]">{{ row.item.note }}</div>{% endif %}
@@ -320,7 +320,7 @@
           {% for it in items %}
             <tr>
               <td data-label="Item">
-                {{ ui.swatch(category_colors.get(it.category_id) ) }}{{ it.name }}
+                {{ ui.swatch(category_colors.get(it.category_id)) }}{{ it.name }}
                 {% if it.loan_id %}<span class="muted">· loan</span>{% endif %}
                 {% if not it.active %}<span class="muted">· retired</span>{% endif %}
               </td>

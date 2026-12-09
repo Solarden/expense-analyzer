@@ -1,7 +1,7 @@
 # Run `uv run pre-commit install` once to enable. See README.
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v5.0.0
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c  # frozen: v6.0.0
     hooks:
       - id: trailing-whitespace
       - id: end-of-file-fixer
@@ -17,14 +17,14 @@ repos:
       - id: detect-private-key
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.15.15
+    rev: 9026c9127e153371d7a78dfcb0c45ae2046a3d10  # frozen: v0.17.6
     hooks:
-      - id: ruff
+      - id: ruff-check
         args: [--fix, --show-fixes, --exit-non-zero-on-fix]
       - id: ruff-format
 
   - repo: https://github.com/djlint/djLint
-    rev: v1.36.4
+    rev: 288655c76c76169ec9eec14483736119f18425f0  # frozen: v1.54.5
     hooks:
       # Formatter only (like ruff-format for Python) — reformats Jinja templates
       # to a consistent style. The lint hook is intentionally not enabled; config
@@ -35,24 +35,24 @@ repos:
         files: ^src/expense_analyzer/templates/.*\.html$
 
   - repo: https://github.com/PyCQA/bandit
-    rev: 1.8.6
+    rev: 92ae8b82fb422a639f0ed8d99e96cea769594e08  # frozen: 1.9.4
     hooks:
       - id: bandit
         args: ["-c", "pyproject.toml"]
         additional_dependencies: ["bandit[toml]"]
 
   - repo: https://github.com/astral-sh/uv-pre-commit
-    rev: 0.11.18
+    rev: a4082238db3c89d91d857df2399780762c2cdf73  # frozen: 0.13.13
     hooks:
       - id: uv-lock
 
   - repo: https://github.com/gitleaks/gitleaks
-    rev: v8.30.0
+    rev: 2ca41cc1372d1e939a6a879f18cdc19fc1cac1ce  # frozen: v8.30.0
     hooks:
       - id: gitleaks
 
   - repo: https://github.com/hadolint/hadolint
-    rev: v2.14.0
+    rev: 2eece55955ced00200be9729e9728cb7dacca505  # frozen: v2.15.1
     hooks:
       # Runs hadolint via Docker, so no local binary needed.
       - id: hadolint-docker

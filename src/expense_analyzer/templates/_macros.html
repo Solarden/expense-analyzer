@@ -51,8 +51,7 @@
    (their imports would be private to someone who cannot log in), and an unmarked
    entry that always errors reads as a broken form rather than a rule. #}
 {% macro owner_options(owners, selected) -%}
-  <option value=""{{ ' selected' if not selected else '' }}>Shared (household)
-  </option>
+  <option value=""{{ ' selected' if not selected else '' }}>Shared (household)</option>
   {%- for o in owners -%}
     <option value="{{ o.id }}"
             {{ ' selected' if o.id|string == selected|string else '' }}>{{ o.name }}
