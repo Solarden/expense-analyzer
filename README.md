@@ -23,7 +23,7 @@ All financial data stays on your own hardware — nothing leaves for the cloud.
 
 ## Stack
 
-- Python 3.11+ / FastAPI
+- Python 3.13+ / FastAPI
 - PostgreSQL (production; any existing server on your LAN — not part of this
   compose) or SQLite (zero-setup local dev), SQLModel, Alembic
 - Jinja2 + Chart.js (server-rendered dashboard; no HTMX/SPA)
